@@ -19,7 +19,7 @@ async function createBooking(customer,d) {
   const s=await one(c,"SELECT * FROM services WHERE id=$1 AND active AND role='instructor' FOR SHARE",[d.service]);if(!s)throw Error('Услуга недоступна');
   const group=s.role==='rental'?config.rentalGroup:config.instructorGroup;
   if(!group)throw Error('Чат заявок не настроен. Обратитесь к администратору.');
-  if(!payment.ready())throw Error('Оплата пока не настроена. Обратитесь к администратору.');
+  if(!await payment.ready(c))throw Error('Оплата пока не настроена. Обратитесь к администратору.');
   const [start,end]=interval(d.date,d.time,d.duration,s.role);
   if(start<=new Date())throw Error('Выбранное время уже прошло');
   const amount=price(d.level==='Дети'?s.child_price:s.unit_price,d.duration,d.quantity,s.role);

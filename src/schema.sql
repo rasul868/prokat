@@ -54,3 +54,20 @@ UPDATE services SET active=false WHERE role='rental';
 ALTER TABLE bookings ADD COLUMN IF NOT EXISTS child_rate boolean NOT NULL DEFAULT false;
 ALTER TABLE bookings ADD COLUMN IF NOT EXISTS deleted_at timestamptz;
 CREATE TABLE IF NOT EXISTS instructor_registration (telegram_id bigint PRIMARY KEY, stage text NOT NULL, name text, updated_at timestamptz NOT NULL DEFAULT now());
+
+-- v0.3: durable QR and channel publication history. No existing data removed.
+CREATE TABLE IF NOT EXISTS payment_qr (
+ id smallint PRIMARY KEY CHECK(id=1), image bytea NOT NULL CHECK(octet_length(image)<=4194304),
+ mime text NOT NULL CHECK(mime IN ('image/png','image/jpeg')), updated_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS channel_posts (
+ id bigserial PRIMARY KEY, chat_id text NOT NULL, body text NOT NULL,
+ media_type text NOT NULL CHECK(media_type IN ('text','photo','video')), media bytea,
+ with_button boolean NOT NULL DEFAULT true, button_text text NOT NULL, button_url text NOT NULL,
+ pin_requested boolean NOT NULL DEFAULT false, pinned boolean NOT NULL DEFAULT false,
+ status text NOT NULL DEFAULT 'queued' CHECK(status IN ('queued','sending','published','failed','uncertain','cancelled','deleted')),
+ scheduled_at timestamptz NOT NULL DEFAULT now(), started_at timestamptz, published_at timestamptz,
+ telegram_chat_id text, telegram_message_id bigint, last_error text, pin_error text,
+ request_key text UNIQUE NOT NULL, created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS channel_posts_due ON channel_posts(scheduled_at,id) WHERE status='queued';

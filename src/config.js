@@ -1,5 +1,8 @@
-require('dotenv').config();
+const { existsSync } = require('node:fs');
 const path = require('node:path');
+const dotenv = require('dotenv');
+
+dotenv.config({ path: existsSync('.env') ? '.env' : path.join(__dirname, '..', 'prokat.env') });
 function integer(name, fallback, min, max) {
   const x = Number(process.env[name] || fallback);
   if (!Number.isInteger(x) || x < min || x > max) throw new Error(`Некорректное значение ${name}`);
@@ -26,6 +29,10 @@ const config = {
   apiProvider: process.env.PAYMENT_API_PROVIDER || '',
   apiKey: process.env.PAYMENT_API_KEY || '',
   apiShopId: process.env.PAYMENT_API_SHOP_ID || '',
+  channelId: (process.env.TELEGRAM_CHANNEL_ID || '').trim(),
+  channelUrl: (process.env.TELEGRAM_CHANNEL_URL || '').trim(),
+  botUsername: (process.env.BOT_USERNAME || '').trim().replace(/^@/,''),
+  channelButton: (process.env.CHANNEL_BOOKING_BUTTON || '⛷ Забронировать инструктора').trim(),
   support: process.env.SUPPORT_TEXT || 'Для помощи обратитесь к администратору.'
 };
 config.rentalGroup ||= config.instructorGroup;
