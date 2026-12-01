@@ -38,7 +38,7 @@ const config = {
 config.rentalGroup ||= config.instructorGroup;
 function validate() {
   if (!config.token || !config.database) throw new Error('Укажите BOT_TOKEN и DATABASE_URL в .env');
-  if (config.adminPassword.length < 12 || config.adminPassword === 'CHANGE_THIS_LONG_PASSWORD') throw new Error('Задайте собственный ADMIN_PASSWORD (минимум 12 символов)');
+  if (!config.adminPassword.trim() || config.adminPassword === 'CHANGE_THIS_LONG_PASSWORD') throw new Error('Укажите ADMIN_PASSWORD');
   if (config.publicUrl && !/^https:\/\/[^/]+$/.test(config.publicUrl)) throw new Error('PUBLIC_URL должен быть HTTPS-адресом без пути');
   if (!config.demo && !config.admins.length) throw new Error('Для реальной оплаты укажите ADMIN_TELEGRAM_IDS');
   if (!config.demo && config.localPreview) throw new Error('Отключите LOCAL_PREVIEW для реальной оплаты');
