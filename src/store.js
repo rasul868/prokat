@@ -2,6 +2,7 @@ const {pool,tx}=require('./db');
 const {config}=require('./config');
 const {price,settlement,interval,instructorUnitPrice}=require('./domain');
 const payment=require('./payments');
+const requisites=require('./payments/requisites');
 const one=async(c,q,p=[]) => (await c.query(q,p)).rows[0];
 const rows=async(c,q,p=[]) => (await c.query(q,p)).rows;
 async function audit(c,id,actor,action){await c.query('INSERT INTO audit_log(booking_id,actor,action) VALUES($1,$2,$3)',[id,actor,action]);}
@@ -32,6 +33,8 @@ async function createBooking(customer,d) {
 }
 async function claim(id,workerId,chatId) {
  return tx(async c=>{
+  await requisites.lock(c);
+  if(!await payment.ready(c))throw Error('Оплата пока не настроена. Обратитесь к администратору.');
   const b=await one(c,'SELECT * FROM bookings WHERE id=$1 FOR UPDATE',[id]);
   if(!b||String(b.group_id)!==String(chatId))throw Error('Заявка недоступна');
   if(b.role!=='instructor'||b.status!=='open'||+new Date(b.deadline)<=Date.now()||+new Date(b.starts_at)<=Date.now())throw Error('Заявку уже забрали или срок истёк');

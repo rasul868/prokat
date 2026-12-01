@@ -71,3 +71,9 @@ CREATE TABLE IF NOT EXISTS channel_posts (
  request_key text UNIQUE NOT NULL, created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS channel_posts_due ON channel_posts(scheduled_at,id) WHERE status='queued';
+
+-- v0.4: manual payment details persist in Neon; no existing data is removed.
+CREATE TABLE IF NOT EXISTS manual_payment_settings (
+ id smallint PRIMARY KEY CHECK(id=1), phone text NOT NULL DEFAULT '', bank text NOT NULL DEFAULT '',
+ recipient text NOT NULL DEFAULT '', instruction text NOT NULL DEFAULT '', updated_at timestamptz NOT NULL DEFAULT now()
+);
