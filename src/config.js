@@ -27,8 +27,12 @@ const config = {
   publicUrl: (process.env.PUBLIC_URL || '').trim().replace(/\/+$/,''),
   localPreview: process.env.LOCAL_PREVIEW === 'true',
   apiProvider: process.env.PAYMENT_API_PROVIDER || '',
-  apiKey: process.env.PAYMENT_API_KEY || '',
-  apiShopId: process.env.PAYMENT_API_SHOP_ID || '',
+  yookassa: {
+    test: {shopId: process.env.PAYMENT_YOOKASSA_TEST_SHOP_ID?.trim(), key: process.env.PAYMENT_YOOKASSA_TEST_KEY?.trim()},
+    live: {shopId: process.env.PAYMENT_YOOKASSA_LIVE_SHOP_ID?.trim(), key: process.env.PAYMENT_YOOKASSA_LIVE_KEY?.trim()},
+    liveEnabled: process.env.PAYMENT_YOOKASSA_LIVE_ENABLED === 'true',
+    testUsers: (process.env.PAYMENT_YOOKASSA_TEST_TELEGRAM_IDS || '').split(',').map(s=>chatId(s)).filter(Boolean)
+  },
   channelId: (process.env.TELEGRAM_CHANNEL_ID || '').trim(),
   channelUrl: (process.env.TELEGRAM_CHANNEL_URL || '').trim(),
   botUsername: (process.env.BOT_USERNAME || '').trim().replace(/^@/,''),

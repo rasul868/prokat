@@ -7,3 +7,13 @@
 .manual-requisites{border-top:1px solid var(--line);padding-top:16px;margin-top:16px;width:100%}.manual-requisites form{display:grid;grid-template-columns:1fr;gap:8px}.manual-requisites textarea{width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;resize:vertical}.manual-requisites p{overflow-wrap:anywhere}
 
 .saved-requisites{margin:14px 0;padding:14px 16px;border:1px solid #d7e4de;border-radius:14px;background:#f7fbf9}.saved-requisites h3{margin:0 0 10px}.saved-requisites p{margin:6px 0}.steps{white-space:pre-wrap}
+
+.yookassa{margin-top:24px;border-top:1px solid var(--line);padding-top:16px}
+.yk-actions{display:flex;align-items:end;gap:8px;flex-wrap:wrap;margin:10px 0}
+.yk-card,#ykDetails{padding:12px;border:1px solid var(--line);border-radius:8px;margin:8px 0}
+.yk-card p,#ykDetails p{margin:6px 0}
+.yookassa code{display:block;overflow-wrap:anywhere;margin:6px 0}
+.yookassa li{overflow-wrap:anywhere;padding-block:4px}
+.yookassa form{margin-top:12px}
+.yookassa h4{margin:8px 0}
+body.mobile .yookassa form{grid-template-columns:1fr}

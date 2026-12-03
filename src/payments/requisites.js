@@ -11,5 +11,5 @@ async function get(c=pool){return (await c.query('SELECT phone,bank,recipient,in
 async function save(d,c=pool){const p=validate(d);await c.query(`INSERT INTO manual_payment_settings(id,phone,bank,recipient,instruction) VALUES(1,$1,$2,$3,$4) ON CONFLICT(id) DO UPDATE SET phone=EXCLUDED.phone,bank=EXCLUDED.bank,recipient=EXCLUDED.recipient,instruction=EXCLUDED.instruction,updated_at=now()`,[p.phone,p.bank,p.recipient,p.instruction]);return p;}
 // Shared transaction lock: settings and claim must not race each other.
 async function lock(c){await c.query('SELECT pg_advisory_xact_lock(781905404)');}
-async function protect(c,demo){await lock(c);if(demo)return;const r=await c.query("SELECT id FROM bookings WHERE status IN ('awaiting_payment','payment_review') LIMIT 1");if(r.rows.length)throw Error('Сначала обработайте заказы, ожидающие оплаты или проверки. Реквизиты нельзя менять во время оплаты.');}
+async function protect(c,demo){await lock(c);if(demo)return;const r=await c.query("SELECT id FROM bookings WHERE payment_mode='manual' AND status IN ('awaiting_payment','payment_review') LIMIT 1");if(r.rows.length)throw Error('Сначала обработайте заказы, ожидающие оплаты или проверки. Реквизиты нельзя менять во время оплаты.');}
 module.exports={get,save,validate,lock,protect,DEFAULT_INSTRUCTION};

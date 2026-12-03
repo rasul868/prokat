@@ -2,7 +2,6 @@ const qr=require('../qr');
 const requisites=require('./requisites');
 const {config}=require('../config');
 const {money,formatDate}=require('../domain');
-// Provider contract: create/send instructions; later add bank checkout + verified webhook.
 const provider = {
   name:'manual_qr',
   ready:async(c)=>config.demo||await qr.exists(c)||!!(await requisites.get(c)).phone,

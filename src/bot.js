@@ -12,7 +12,24 @@ function createBot(){
  bot.command('menu',async ctx=>{if(privateOnly(ctx))await ctx.reply('Главное меню',menu());});
  bot.command('id',async ctx=>{if(privateOnly(ctx))await ctx.reply(`Ваш Telegram ID: ${ctx.from.id}`);});
  bot.command('chatid',async ctx=>{if(!privateOnly(ctx))await ctx.reply(`ID чата: ${ctx.chat.id}`);});
- async function cabinet(ctx){if(!privateOnly(ctx))return;const w=await store.worker(String(ctx.from.id));if(!w)return ctx.reply('Кабинет доступен зарегистрированным исполнителям. Заполните анкету через /register и дождитесь подтверждения.');const bs=await store.workerBookings(w.telegram_id);const stats=await store.one(require('./db').pool,`SELECT COALESCE(SUM(payout_amount) FILTER (WHERE status='completed' AND paid_out_at IS NULL),0) due,COALESCE(SUM(payout_amount) FILTER (WHERE paid_out_at IS NOT NULL),0) paid FROM bookings WHERE worker_id=$1`,[w.telegram_id]);await ctx.reply(`👤 ${w.name}\nК выплате вам: ${money(stats.due)}\nВыплачено: ${money(stats.paid)}\nПоследние заказы:`,Markup.inlineKeyboard([[Markup.button.callback('🔄 Обновить','cabinet')]]));for(const b of bs.slice(0,10)){const keys=b.status==='confirmed'?Markup.inlineKeyboard([[Markup.button.callback('Услуга оказана',`done:${b.id}`)]]):{};await ctx.reply(summary(b)+(b.status==='completed'?`\nК выплате: ${money(b.payout_amount)}${b.paid_out_at?' (выплачено)':''}`:''),keys);}if(!bs.length)await ctx.reply('Заказов пока нет.');}
+ async function cabinet(ctx){
+  if(!privateOnly(ctx))return;
+  const w=await store.worker(String(ctx.from.id));if(!w)return ctx.reply('Кабинет доступен зарегистрированным исполнителям. Заполните анкету через /register и дождитесь подтверждения.');
+  const bs=await store.workerBookings(w.telegram_id);
+  const stats=await store.one(require('./db').pool,`SELECT
+    COALESCE(SUM(payout_minor) FILTER (WHERE status='completed' AND paid_out_at IS NULL),0) due,
+    COALESCE(SUM(paid_minor),0) paid,COALESCE(SUM(GREATEST(0,paid_minor-payout_minor)),0) overpaid
+    FROM booking_finance WHERE worker_id=$1 AND payment_mode<>'test'`,[w.telegram_id]);
+  const adjustment=Number(stats.overpaid)?'\nК сверке после возвратов: '+money(Number(stats.overpaid)/100):'';
+  await ctx.reply(`👤 ${w.name}\nК выплате вам: ${money(Number(stats.due)/100)}\nВыплачено: ${money(Number(stats.paid)/100)}${adjustment}\nПоследние заказы:`,Markup.inlineKeyboard([[Markup.button.callback('🔄 Обновить','cabinet')]]));
+  for(const b of bs.slice(0,10)){
+   const keys=b.status==='confirmed'?Markup.inlineKeyboard([[Markup.button.callback('Услуга оказана',`done:${b.id}`)]]):{};
+   const settlement=b.status==='completed'&&b.payment_mode!=='test'
+     ? (b.paid_out_at?'\nВыплачено: '+money(Number(b.paid_minor)/100):'\nК выплате: '+money(Number(b.payout_minor)/100)):'';
+   await ctx.reply(summary(b)+settlement,keys);
+  }
+  if(!bs.length)await ctx.reply('Заказов пока нет.');
+ }
  bot.command('cabinet',cabinet);
  bot.action('cabinet',async ctx=>{await ctx.answerCbQuery();await cabinet(ctx);});
  bot.action(/^claim:(\d+)$/,async ctx=>{try{await store.claim(ctx.match[1],String(ctx.from.id),String(ctx.chat?.id));await require('./db').pool.query('UPDATE workers SET username=$2 WHERE telegram_id=$1',[String(ctx.from.id),ctx.from.username||null]).catch(e=>console.error('Username update:',e.message));await ctx.answerCbQuery('Заказ закреплён за вами!');}catch(e){await ctx.answerCbQuery(e.message.slice(0,180),{show_alert:true});}});
